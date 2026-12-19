@@ -21,11 +21,17 @@ The app supports product, issue, category, and organization search; sector and d
 | Ingestion | Download the English JSON feed from the official recalls site with a unique request parameter to avoid a stale CDN response. |
 | Quality | Validate official-source URLs and IDs, de-duplicate by notice ID, clean text, validate dates, and report exclusions. |
 | Analysis | Map publisher units to broad sectors, count source *last-updated* notices, and compute TF-IDF cosine neighbours within each sector. |
-| Interface | Dependency-free static app with search, filters, source inspection, trends, and responsive layout. |
+| Interface | Dependency-free static app with search, filters, source inspection, trends, shareable filters, filtered CSV export, and responsive layout. |
 | Refresh | Scheduled GitHub Actions workflow rebuilds the snapshot and runs data checks. |
 | Databricks | Companion PySpark notebook reproduces the cleaning and sector/issue analysis. |
 
 The September 23, 2026 snapshot checked **34,107** source records and included **5,852** dated notices from the approximate prior 36 months. **2,717** source records had no valid last-updated date and were excluded from the time-based explorer. Counts will change with source updates; the live explorer shows its own snapshot date.
+
+## Share or review a filtered view
+
+Search **bicycle**, choose a sector if needed, and select **Copy filtered link**. The link carries the query, sector, and update window. The app restores those filters against the snapshot available when the link is opened.
+
+**Download CSV** exports every matching notice, including those beyond the visible results. It includes the snapshot date, publisher’s last-updated date, and original notice URL.
 
 ## Run locally
 

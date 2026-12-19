@@ -30,6 +30,64 @@ function filteredRows() {
   });
 }
 
+function shareableView() {
+  const url = new URL(window.location.pathname, window.location.origin);
+  if (state.query.trim()) url.searchParams.set("q", state.query.trim());
+  if (state.sector !== "All") url.searchParams.set("sector", state.sector);
+  if (state.period !== "all") url.searchParams.set("period", state.period);
+  return url.href;
+}
+
+function restoreView() {
+  const params = new URLSearchParams(window.location.search);
+  const sector = params.get("sector");
+  const period = params.get("period");
+  state.query = (params.get("q") || "").slice(0, 400);
+  if (state.data.records.some(row => row.sector === sector)) state.sector = sector;
+  if (["30", "90", "365"].includes(period)) state.period = period;
+  $("search").value = state.query;
+  $("period").value = state.period;
+}
+
+async function copyFilteredLink() {
+  const url = shareableView();
+  try {
+    await navigator.clipboard.writeText(url);
+    $("action-feedback").textContent = "Link copied.";
+  } catch {
+    const input = $("view-url");
+    input.value = url;
+    input.hidden = false;
+    input.focus();
+    input.select();
+    $("action-feedback").textContent = "Use your copy shortcut to copy this link.";
+  }
+}
+
+function csvCell(input) {
+  const text = String(input ?? "");
+  const safe = /^[\s\uFEFF\u200B]*[=+@-]|^[\t\r\n]/u.test(text) ? "'" + text : text;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+function exportFilteredNotices() {
+  const headers = ["snapshot_date", "notice_id", "source_last_updated", "sector", "title", "product", "issue", "category", "organization", "original_notice_url"];
+  const rows = filteredRows();
+  if (!rows.length) return;
+  const records = rows.map(row => [
+    state.data.metadata.as_of, row.id, row.updated, row.sector, row.title,
+    row.product, row.issue, row.category, row.organization, row.url,
+  ].map(csvCell).join(","));
+  const file = new Blob(["\uFEFF", [headers.join(","), ...records].join("\r\n"), "\r\n"], { type: "text/csv;charset=utf-8" });
+  const href = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = "recallradar-" + state.data.metadata.as_of + ".csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+  $("action-feedback").textContent = "Exported " + number.format(rows.length) + " notices.";
+}
+
 function renderKpis() {
   const rows = sectorRows();
   const recent = rows.filter((row) => daysBetween(row.updated, state.data.metadata.as_of) < 7).length;
@@ -72,6 +130,10 @@ function selectRecord(row) {
 
 function renderResults() {
   const rows = filteredRows();
+  $("copy-view").disabled = false;
+  $("export-view").disabled = !rows.length;
+  $("view-url").hidden = true;
+  $("action-feedback").textContent = "";
   $("result-count").textContent = number.format(rows.length);
   $("results-caption").textContent = rows.length ? `Sorted by source last-updated date · ${state.period === "all" ? "full snapshot" : `past ${state.period} days`}` : "No notices match these filters.";
   const items = rows.slice(0, state.visible).map((row) => {
@@ -202,7 +264,10 @@ async function init() {
     const metadata = state.data.metadata;
     $("snapshot-status").textContent = `Snapshot ${dateLabel(metadata.as_of)} · Government of Canada open data`;
     $("coverage").textContent = `${number.format(metadata.included_records)} dated notices · ${number.format(metadata.records_without_valid_date)} undated source records excluded`;
+    restoreView();
     render();
+    $("copy-view").addEventListener("click", copyFilteredLink);
+    $("export-view").addEventListener("click", exportFilteredNotices);
     $("search").addEventListener("input", (event) => { state.query = event.target.value; state.visible = 12; state.selected = null; renderResults(); renderIssues(); });
     $("period").addEventListener("change", (event) => { state.period = event.target.value; state.visible = 12; state.selected = null; renderResults(); renderIssues(); });
     $("load-more").addEventListener("click", () => { state.visible += 12; renderResults(); });

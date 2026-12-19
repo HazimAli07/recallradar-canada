@@ -13,7 +13,7 @@
   <meta property="og:image:height" content="628">
   <meta name="twitter:card" content="summary_large_image">
   <title>RecallRadar Canada · Public recall intelligence</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=explorer-tools-v1">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -61,6 +61,12 @@
       <div class="explorer-grid">
         <section class="panel list-panel" aria-labelledby="results-title">
           <div class="panel-head"><div><h3 id="results-title">Matching notices</h3><p id="results-caption">Search and filter the records.</p></div><span class="count-pill" id="result-count">—</span></div>
+          <div class="result-actions">
+            <button type="button" id="copy-view" disabled>Copy filtered link</button>
+            <button type="button" id="export-view" disabled>Download CSV</button>
+            <input id="view-url" type="url" aria-label="Link to these filters" readonly hidden>
+            <span id="action-feedback" role="status"></span>
+          </div>
           <div id="results" class="results" aria-live="polite"></div>
           <button id="load-more" class="load-more" type="button" hidden>Show more notices ↓</button>
         </section>
@@ -80,6 +86,6 @@
     </section>
   </main>
   <footer><div class="shell footer-grid"><div><strong>RecallRadar Canada</strong><p>Built by Hazim Ali as a public-data portfolio project. This is an independent explorer, not a Government of Canada service.</p></div><div><a href="https://open.canada.ca/data/en/dataset/d38de914-c94c-429b-8ab1-8776c31643e3" target="_blank" rel="noopener noreferrer">Government dataset ↗</a><a href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Open Government Licence ↗</a><a href="https://github.com/HazimAli07/recallradar-canada" target="_blank" rel="noopener noreferrer">Methods and code ↗</a></div></div></footer>
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=explorer-tools-v1" defer></script>
 </body>
 </html>
